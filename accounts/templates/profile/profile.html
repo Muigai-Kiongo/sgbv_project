@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="profile-wrapper card">
+    <!-- Profile info -->
+    <div class="profile-info">
+        <h1>User Profile</h1>
+        <h3>Your Information</h3>
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+
+        <button class="btn" id="editProfileBtn">Edit Profile</button>
+    </div>
+
+    <!-- Edit form (hidden, slides in) -->
+    <div class="edit-form" id="editForm">
+        <h2>Edit Profile</h2>
+        <form method="post">
+            {% csrf_token %}
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" value="{{ user.username }}" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="{{ user.email }}" required>
+
+            <button type="submit" class="btn">Save Changes</button>
+            <button type="button" class="btn cancel" id="cancelEdit">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Layout */
+    .profile-wrapper {
+        display: flex;
+        justify-content: flex-start;
+        align-items: flex-start;
+        gap: 2rem;
+        padding: 2rem;
+    }
+
+    /* Profile info */
+    .profile-info h1 {
+        margin-top: 0;
+        color: #2c3e50;
+    }
+
+    .profile-info h3 {
+        margin-top: 1rem;
+        color: #34495e;
+    }
+
+    .profile-info p {
+        margin: 0.5rem 0;
+    }
+
+    /* Edit form - hidden by default */
+    .edit-form {
+        flex: 1;
+        max-width: 400px;
+        opacity: 0;
+        transform: translateX(50px);
+        transition: all 0.4s ease;
+        pointer-events: none;
+
+        /* Matte look */
+        background: #fdfdfd;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 1.5rem;
+    }
+
+    /* Active state - slides in */
+    .edit-form.active {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: auto;
+    }
+
+    .edit-form h2 {
+        margin-top: 0;
+        color: #2c3e50;
+    }
+
+    .edit-form label {
+        display: block;
+        margin-top: 1rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .edit-form input {
+        width: 100%;
+        padding: 0.6rem;
+        margin-top: 0.3rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: #f5f5f5; /* matte input background */
+    }
+
+    .edit-form input:focus {
+        border-color: #2980b9;
+        background: #fff;
+        outline: none;
+    }
+
+    /* Buttons */
+    .btn {
+        background: #2980b9;
+        color: #fff;
+        border: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 1.5rem;
+    }
+
+    .btn:hover {
+        background: #1f6391;
+    }
+
+    .btn.cancel {
+        background: #bdc3c7;
+        margin-left: 10px;
+    }
+
+    .btn.cancel:hover {
+        background: #999;
+    }
+</style>
+
+<script>
+    const editBtn = document.getElementById('editProfileBtn');
+    const editForm = document.getElementById('editForm');
+    const cancelBtn = document.getElementById('cancelEdit');
+
+    editBtn.onclick = () => {
+        editForm.classList.add('active');
+        editBtn.style.display = 'none';
+    };
+
+    cancelBtn.onclick = () => {
+        editForm.classList.remove('active');
+        editBtn.style.display = 'inline-block';
+    };
+</script>
+
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card detail-card">
+  <h2 class="section-title">Case Report Details</h2>
+
+  <div class="report-details">
+    <p><strong>Description:</strong> {{ case_report.incident_description }}</p>
+    <p><strong>Type of Violence:</strong> {{ case_report.violence_type }}</p>
+    <p><strong>Location:</strong> {{ case_report.location }}</p>
+    <p><strong>Date of Incident:</strong> {{ case_report.date_of_incident }}</p>
+    <p><strong>Reported On:</strong> {{ case_report.date_reported }}</p>
+    <p>
+      <strong>Status:</strong>
+      {% if case_report.is_resolved %}
+        <span class="status resolved">Resolved</span>
+      {% else %}
+        <span class="status pending">Pending</span>
+      {% endif %}
+    </p>
+    <p><strong>Anonymous:</strong> {{ case_report.anonymous|yesno:"Yes,No" }}</p>
+  </div>
+
+  <div class="evidence-section">
+    <h3>Evidence</h3>
+    {% if case_report.evidence_set.all %}
+      <ul class="evidence-list">
+        {% for evidence in case_report.evidence_set.all %}
+          <li><a href="{{ evidence.file.url }}" target="_blank" class="evidence-link">📎 View Evidence</a></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty-state">No evidence uploaded.</p>
+    {% endif %}
+  </div>
+
+  <div class="actions">
+    <a href="{% url 'case-report-list' %}" class="btn-secondary">← Back to List</a>
+  </div>
+</div>
+
+<style>
+  .detail-card {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: #fdfdfd;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+  }
+
+  .section-title {
+    margin-bottom: 1.5rem;
+    color: #2c3e50;
+  }
+
+  .report-details p {
+    margin: 0.6rem 0;
+    color: #333;
+  }
+
+  .status {
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: bold;
+  }
+  .status.resolved {
+    background: #eafaf1;
+    border: 1px solid #27ae60;
+    color: #27ae60;
+  }
+  .status.pending {
+    background: #fff6e5;
+    border: 1px solid #f39c12;
+    color: #e67e22;
+  }
+
+  .evidence-section {
+    margin-top: 2rem;
+  }
+
+  .evidence-list {
+    list-style: none;
+    padding: 0;
+  }
+  .evidence-list li {
+    margin: 0.4rem 0;
+  }
+  .evidence-link {
+    text-decoration: none;
+    color: #2980b9;
+    font-weight: 500;
+  }
+  .evidence-link:hover {
+    text-decoration: underline;
+  }
+
+  .actions {
+    margin-top: 2rem;
+  }
+
+  .btn-secondary {
+    background: #f2f4f5;
+    color: #2c3e50;
+    padding: 0.6rem 1.2rem;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    border: 1px solid #ccc;
+  }
+  .btn-secondary:hover {
+    background: #e6ebef;
+  }
+
+  .empty-state {
+    color: #777;
+    font-style: italic;
+  }
+</style>
+{% endblock %}

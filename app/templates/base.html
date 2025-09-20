@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SGBV Project{% endblock %}</title>
+    {% load static %}
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            background: #f9f9f9;
+            color: #333;
+        }
+
+        /* Fixed Header */
+        header {
+            background: #2c3e50;
+            color: #fff;
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        header h1 {
+            text-align: center;
+            margin: 0;
+        }
+
+        header nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        header nav ul li {
+            margin: 0 15px;
+        }
+
+        header nav ul li a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        header nav ul li a:hover {
+            text-decoration: underline;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            margin-top: 120px; /* space for fixed header */
+        }
+
+        /* Fixed Sidebar */
+        aside {
+            width: 220px;
+            background: #f2f4f5;
+            padding: 1rem;
+            border-right: 1px solid #ddd;
+            position: fixed;
+            top: 120px;
+            left: 0;
+            height: calc(100% - 120px);
+            overflow-y: auto;
+        }
+
+        aside h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            color: #2c3e50;
+        }
+
+        aside ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        aside ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        /* Sidebar matte links */
+        aside ul li a {
+            display: block;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 0.6rem 1rem;
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 500;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        aside ul li a:hover {
+            background: #f5f9fc;
+            border-color: #2980b9;
+            color: #2980b9;
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 2rem;
+            margin-left: 220px;
+        }
+
+        /* Matte Cards */
+        .card {
+            background: #fdfdfd;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2, .card h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .card p {
+            margin: 0.5rem 0;
+        }
+
+        /* Messages */
+        .messages {
+            list-style: none;
+            padding: 0;
+        }
+
+        .messages li {
+            background: #eafaf1;
+            border: 1px solid #b6e0c4;
+            color: #2d6a4f;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+        }
+
+      
+    </style>
+</head>
+<body>
+    <header>
+        <h1>SGBV</h1>
+        <nav>
+            <ul>
+                <li><a href="{% url 'index' %}">Home</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'profile' %}">Profile</a></li>
+                    <form action="{% url 'logout' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit">Logout</button>
+                    </form>
+                {% else %}
+                    <li><a href="{% url 'register' %}">Register</a></li>
+                    <li><a href="{% url 'login' %}">Login</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <aside>
+            <h2>Menu</h2>
+            <ul>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'index' %}">Home</a></li>
+                    <li><a href="{% url 'index' %}">Community</a></li>
+                    <li><a href="{% url 'case-report-list' %}">Reporting</a></li>
+                    <li><a href="{% url 'index' %}">Resources</a></li>
+                    <li><a href="{% url 'index' %}">Chat</a></li>
+                {% else %}
+                    <p>
+                        Please <a href="{% url 'login' %}">login</a> or 
+                        <a href="{% url 'register' %}">register</a> to access the menu.
+                    </p>
+                {% endif %}
+            </ul>
+        </aside>
+
+        <main>
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                        <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+           
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    
+</body>
+</html>

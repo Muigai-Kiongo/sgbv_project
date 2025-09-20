@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card wide-form-card">
+    <h2 class="form-title">Submit a Case Report</h2>
+
+    <form method="post" enctype="multipart/form-data" class="form-grid">
+        {% csrf_token %}
+
+        <!-- Incident Description -->
+        <div class="form-group full-width">
+            <label for="{{ report_form.incident_description.id_for_label }}">
+                Incident Description
+            </label>
+            {{ report_form.incident_description }}
+            {% if report_form.incident_description.errors %}
+                <div class="error">{{ report_form.incident_description.errors }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Violence Type -->
+        <div class="form-group">
+            <label for="{{ report_form.violence_type.id_for_label }}">
+                Type of Violence
+            </label>
+            {{ report_form.violence_type }}
+            {% if report_form.violence_type.errors %}
+                <div class="error">{{ report_form.violence_type.errors }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Location -->
+        <div class="form-group">
+            <label for="{{ report_form.location.id_for_label }}">
+                Location
+            </label>
+            {{ report_form.location }}
+            {% if report_form.location.errors %}
+                <div class="error">{{ report_form.location.errors }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Date -->
+        <div class="form-group">
+            <label for="{{ report_form.date_of_incident.id_for_label }}">
+                Date of Incident
+            </label>
+            {{ report_form.date_of_incident }}
+            {% if report_form.date_of_incident.errors %}
+                <div class="error">{{ report_form.date_of_incident.errors }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Anonymous Checkbox -->
+        <div class="form-group">
+            <label for="{{ report_form.anonymous.id_for_label }}">
+                Report Anonymously
+            </label>
+            {{ report_form.anonymous }}
+            {% if report_form.anonymous.errors %}
+                <div class="error">{{ report_form.anonymous.errors }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Evidence Upload -->
+        <div class="form-group full-width">
+            <label for="{{ evidence_form.file.id_for_label }}">
+                Upload Evidence (optional)
+            </label>
+            {{ evidence_form.file }}
+            {% if evidence_form.file.errors %}
+                <div class="error">{{ evidence_form.file.errors }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-group full-width">
+            <button type="submit" class="logBtn">Submit Report</button>
+        </div>
+    </form>
+
+    {% if messages %}
+        <ul class="message-list">
+            {% for message in messages %}
+                <li {% if message.tags %} class="{{ message.tags }}" {% endif %}>
+                    {{ message }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>
+
+<style>
+    .wide-form-card {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .form-title {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        color: #2c3e50;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.2rem 1.5rem;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    label {
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="file"],
+    select,
+    textarea {
+        width: 100%;
+        padding: 0.7rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 1rem;
+        background: #fff;
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    input[type="checkbox"] {
+        transform: scale(1.2);
+        margin-right: 0.5rem;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: none;
+        border-color: #2980b9;
+    }
+
+    .logBtn {
+        background: #2980b9;
+        color: #fff;
+        padding: 0.9rem;
+        border: 1px solid #2980b9;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1rem;
+        transition: background 0.2s;
+        width: 100%;
+    }
+
+    .logBtn:hover {
+        background: #1f6391;
+    }
+
+    .error {
+        color: #c0392b;
+        font-size: 0.9rem;
+        margin-top: 0.3rem;
+    }
+
+    .message-list {
+        margin-top: 1rem;
+        padding: 0.5rem;
+        list-style: none;
+    }
+
+    .message-list li {
+        margin: 0.3rem 0;
+        padding: 0.5rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: #f8f8f8;
+        font-size: 0.95rem;
+    }
+
+    .message-list li.success {
+        border-color: #27ae60;
+        color: #27ae60;
+        background: #ecfdf5;
+    }
+
+    .message-list li.error {
+        border-color: #c0392b;
+        color: #c0392b;
+        background: #fdecea;
+    }
+
+    /* Mobile: stack fields full width */
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
