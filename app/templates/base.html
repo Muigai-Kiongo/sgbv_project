@@ -154,7 +154,7 @@
         <h1>SGBV</h1>
         <nav>
             <ul>
-                <li><a href="{% url 'index' %}">Home</a></li>
+                <li><a href="{% url 'user_activity_dashboard' %}">Home</a></li>
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'profile' %}">Profile</a></li>
                     <form action="{% url 'logout' %}" method="post">
@@ -174,11 +174,11 @@
             <h2>Menu</h2>
             <ul>
                 {% if user.is_authenticated %}
-                    <li><a href="{% url 'index' %}">Home</a></li>
-                    <li><a href="{% url 'index' %}">Community</a></li>
+                    <li><a href="{% url 'user_activity_dashboard' %}">Dashboard</a></li>
+                    <li><a href="{% url 'user_activity_dashboard' %}">Community</a></li>
                     <li><a href="{% url 'case-report-list' %}">Reporting</a></li>
-                    <li><a href="{% url 'index' %}">Resources</a></li>
-                    <li><a href="{% url 'index' %}">Chat</a></li>
+                    <li><a href="{% url 'user_activity_dashboard' %}">Resources</a></li>
+                    <li><a href="{% url 'user_activity_dashboard' %}">Chat</a></li>
                 {% else %}
                     <p>
                         Please <a href="{% url 'login' %}">login</a> or 

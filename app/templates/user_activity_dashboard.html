@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}User Activity Dashboard — SGBV Project{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    
+    <!-- Summary Section -->
+    <div class="card summary-card">
+        <h1>📊 Activity Dashboard</h1>
+
+        <div class="links">
+            <a href="{% url 'submit-case-report' %}" class="btn">➕ Submit Report</a>
+            <a href="{% url 'case-report-list' %}" class="btn">📄 View Reports</a>
+        </div>
+
+        <h2>Summary</h2>
+        <ul class="summary-list">
+            <li><span class="label">My Submissions:</span> {{ submissions_count }}</li>
+            <li><span class="label">Resolved Reports:</span> {{ resolved_count }}</li>
+            <li><span class="label">Unresolved Reports:</span> {{ unresolved_count }}</li>
+        </ul>
+    </div>
+
+    <!-- Recent Actions -->
+    <div class="card">
+        <h2>Recent Actions</h2>
+        <ul class="activity-list">
+            {% for activity in recent_activities %}
+                <li class="activity-item">
+                    <span class="icon">
+                        {% if activity.action_type == "login" %} 🔑 
+                        {% elif activity.action_type == "report_submission" %} 📝 
+                        {% elif activity.action_type == "evidence_upload" %} 📎 
+                        {% elif activity.action_type == "evidence_deletion" %} ❌ 
+                        {% elif activity.action_type == "case_resolution" %} ✅ 
+                        {% else %} 📌 {% endif %}
+                    </span>
+                    <div class="activity-details">
+                        <span class="timestamp">{{ activity.timestamp|date:"M d, Y H:i" }}</span>
+                        <span class="action">{{ activity.get_action_type_display }}</span>
+                        <p class="desc">{{ activity.description|default:"No details provided." }}</p>
+                    </div>
+                </li>
+            {% empty %}
+                <li class="empty-state">No recent activity found.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- Violence Type Statistics -->
+    <div class="card chart-card">
+        <h2>Violence Type Statistics</h2>
+        <div class="chart-container">
+            <canvas id="violenceChart"></canvas>
+        </div>
+        <div class="legend">
+            <span><span class="dot" style="background:#36A2EB"></span> Sexual</span>
+            <span><span class="dot" style="background:#FF6384"></span> Physical</span>
+            <span><span class="dot" style="background:#FFCE56"></span> Emotional</span>
+            <span><span class="dot" style="background:#4BC0C0"></span> Economic</span>
+            <span><span class="dot" style="background:#9966FF"></span> Other</span>
+        </div>
+        <p class="small">Distribution of reported violence types.</p>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            var violenceTypes = [{% for stat in violence_stats %}'{{ stat.violence_type|escapejs }}'{% if not forloop.last %}, {% endif %}{% endfor %}];
+            var violenceCounts = [{% for stat in violence_stats %}{{ stat.count }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+
+            (function () {
+                var canvas = document.getElementById('violenceChart');
+                if (!canvas) return;
+
+                var labels = violenceTypes.length ? violenceTypes : ['No data'];
+                var data = violenceCounts.length ? violenceCounts : [1];
+
+                var ctx = canvas.getContext('2d');
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: data,
+                            backgroundColor: [
+                                '#36A2EB', '#FF6384', '#FFCE56',
+                                '#4BC0C0', '#9966FF', '#F7464A'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            })();
+        </script>
+    </div>
+
+    <!-- User Submissions -->
+    <div class="card">
+        <h2>My Case Submissions</h2>
+        <div class="submission-cards">
+            {% for case in user_submissions %}
+                <a href="{% url 'case-report-detail' case.id %}" class="submission-card">
+                    <div class="case-header">
+                        <div class="case-id">#{{ case.id }}</div>
+                        <span class="status 
+                            {% if case.is_resolved %}resolved
+                            {% else %}unresolved{% endif %}">
+                            {% if case.is_resolved %} Resolved {% else %} Unresolved {% endif %}
+                        </span>
+                    </div>
+                    <div class="details">
+                        <span class="type">
+                            {% if case.violence_type == "sexual" %}💜 
+                            {% elif case.violence_type == "physical" %}❤️ 
+                            {% elif case.violence_type == "emotional" %}💛 
+                            {% elif case.violence_type == "economic" %}💚 
+                            {% else %}💙 {% endif %}
+                            {{ case.get_violence_type_display }}
+                        </span>  
+                        <span class="location">📍 {{ case.location }}</span>  
+                        <span class="date">📅 {{ case.date_of_incident }}</span>
+                    </div>
+                </a>
+            {% empty %}
+                <p class="empty-state">No submissions found.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<style>
+/* Dashboard layout */
+.dashboard {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: 1fr;
+}
+
+/* Cards */
+.card {
+    background: #fff;
+    padding: 1.2rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* Summary */
+.summary-card h1 {
+    margin-bottom: 1rem;
+    color: #2c3e50;
+}
+.summary-card .links {
+    margin-bottom: 1rem;
+}
+.summary-card .btn {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    margin-right: 0.6rem;
+    background: #2980b9;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+.summary-card .btn:hover { background: #1f6391; }
+.summary-list { list-style: none; padding: 0; }
+.summary-list li { margin: 0.5rem 0; font-size: 1.05rem; }
+.summary-list .label { font-weight: 600; color: #2c3e50; }
+
+/* Recent Activity */
+.activity-list { list-style: none; padding: 0; margin: 0; }
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #eee;
+}
+.activity-item:last-child { border-bottom: none; }
+.icon { font-size: 1.2rem; }
+.activity-details { flex: 1; }
+.timestamp { display: block; color: #888; font-size: 0.8rem; margin-bottom: 0.2rem; }
+.action { font-weight: bold; color: #2c3e50; }
+.desc { color: #555; font-size: 0.9rem; }
+
+/* Chart */
+.chart-card { text-align: center; }
+.chart-container {
+    width: 220px; height: 220px;
+    margin: 0 auto;
+}
+.chart-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+.legend {
+    margin-top: 0.8rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    justify-content: center;
+    font-size: 0.85rem;
+}
+.legend .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 4px;
+}
+
+/* Submissions */
+.submission-cards { display: grid; gap: 1rem; }
+.submission-card {
+    display: block;
+    padding: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    text-decoration: none;
+    color: #2c3e50;
+    transition: all 0.2s ease;
+}
+.submission-card:hover {
+    border-color: #2980b9;
+    background: #f8fbff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.submission-card .case-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.6rem;
+}
+.submission-card .case-id { font-weight: bold; color: #2980b9; }
+.submission-card .details span {
+    display: inline-block;
+    margin-right: 0.6rem;
+    font-size: 0.95rem;
+    color: #555;
+}
+
+/* Status */
+.status {
+    padding: 0.25rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.status.resolved { background: #eafaf1; color: #27ae60; border: 1px solid #27ae60; }
+.status.unresolved { background: #fdecea; color: #e74c3c; border: 1px solid #e74c3c; }
+
+/* Empty states */
+.empty-state { color: #777; font-style: italic; text-align: center; margin-top: 0.5rem; }
+.small { color:#666; font-size:0.9rem; }
+</style>
+{% endblock %}

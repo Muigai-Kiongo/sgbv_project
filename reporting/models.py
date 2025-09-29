@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 
+
 class CaseReport(models.Model):
     VIOLENCE_TYPES = [
         ('sexual', 'Sexual Violence'),
@@ -10,7 +11,13 @@ class CaseReport(models.Model):
         ('other', 'Other'),
     ]
 
-    reporter = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    reporter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reports"
+    )
     anonymous = models.BooleanField(default=True)
     incident_description = models.TextField()
     violence_type = models.CharField(max_length=20, choices=VIOLENCE_TYPES)
@@ -22,11 +29,17 @@ class CaseReport(models.Model):
     def __str__(self):
         return f"Case {self.id} - {self.violence_type}"
 
+
 def evidence_upload_path(instance, filename):
-    return f'evidence/case_{instance.case_report.id}/{filename}'
+    return f"evidence/case_{instance.case_report.id}/{filename}"
+
 
 class Evidence(models.Model):
-    case_report = models.ForeignKey(CaseReport, on_delete=models.CASCADE, related_name='evidences')
+    case_report = models.ForeignKey(
+        CaseReport,
+        on_delete=models.CASCADE,
+        related_name="evidences"
+    )
     file = models.FileField(upload_to=evidence_upload_path)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
